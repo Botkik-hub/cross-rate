@@ -498,6 +498,7 @@ new Intl.DisplayNames(['cs'], { type: 'currency' }).of('CZK')   // local name
 ```
 
 - Create the formatters with `fallback: 'none'` so missing data returns `undefined` instead of the code. Missing name: use `nameOverrides[lang]` from `currencies.json` if present, otherwise hide that line in the info sheet (in the main list, fall back to the English name). Test the less common ones on a real iPhone: KZT, GEL, BYN, AMD, UZS, KGS, AZN.
+- `data/currencies.json` carries a native name in `nameOverrides` for every local language of every listed currency, so the original-language name always appears even when the device has no data for that language (Chrome has none for Kazakh, for example). The device name is preferred when it exists. A unit test fails if any local language lacks an override. Language labels have the same kind of built-in fallback (`LANG_SELF` in `currencies.js`). Georgian labels are not capitalized, because Georgian script has no capitals in normal text. Currencies that are not in the data file have no known local language and show only Russian and English.
 - Language labels in the "Names" block are each written in their own language, as in the mockup: `new Intl.DisplayNames([lang], { type: 'language' }).of(lang)`, first letter capitalized ("Русский", "English", "Čeština"). Country names use `Intl.DisplayNames(uiLang, { type: 'region' })`.
 
 Main list: every row shows the code, the symbol and the name in the UI language. With `learnMode` on, a third line shows `English name · local name`.
@@ -722,7 +723,18 @@ Schema (array of objects):
 - Main-list amounts use Latin digits (`numberingSystem: 'latn'`) even for Arabic-script locales; the info sheet shows the native notation.
 - Optional `nameOverrides: { "<lang>": "<name>" }` for languages where the device has no name data.
 - Initial set with hand-checked data (about 55 codes): USD EUR GBP CHF CZK PLN HUF RON BGN SEK NOK DKK ISK UAH RUB BYN KZT KGS UZS GEL AMD AZN TRY ILS AED SAR QAR EGP MAD ZAR NGN KES INR PKR CNY JPY KRW HKD TWD SGD THB VND IDR MYR PHP AUD NZD CAD MXN BRL ARS CLP COP.
-- Every other code in the API response is also available. It has no entry in the data file, so it uses defaults: `decimals` from ISO via `Intl`, no `dropMinorFrom`, notation from the `en` locale, names from `Intl.DisplayNames` in ru and en only, and the info sheet hides "Used in" and shows one notation line. Codes that `Intl` does not know (`Intl.DisplayNames(['en'], { type: 'currency', fallback: 'none' })` returns `undefined`) are shown by code only.
+- The data file also holds an entry for every other currency the API returned on 2026-11-28 (166 in total). These entries were generated once:
+  - Country and language come from `guessLocales` (below).
+  - Native names come from CLDR as shipped with Node, so names show on devices without that language.
+  - CLDR lacked six names, added by hand: FOK `føroysk króna`, HTG `goud ayisyen`, PGK `kina`, RWF `Ifaranga ry’u Rwanda`, VUV `vatu`, WST `tālā Sāmoa`.
+  - Six more have no reliable source and stay without a built-in name (the line is hidden on devices without data): MVR (dv), PYG (gn), LSL (st), TVD (tvl), ZWG and ZWL (sn). `tests/currencies.test.js` lists them as known exceptions.
+  - Language labels for all these languages are built in (`LANG_SELF`).
+- Every other code in the API response is also available. It has no entry in the data file, so it uses defaults: `decimals` from ISO via `Intl` and no `dropMinorFrom`. Its country and local language are guessed (`guessLocales` in `currencies.js`):
+  - The country is the first two letters of the code (MDL → MD).
+  - The language comes from CLDR likely subtags (`new Intl.Locale('und-MD').maximize().language` → `ro`), giving locale `ro-MD`.
+  - A short override table covers codes without a country prefix or where the likely language is wrong for money (XOF → `fr-SN`, XAF → `fr-CM`, XCD → `en-AG`, XPF → `fr-PF`, XCG and ANG → `nl-CW`, CNH → `zh-CN`). Other `X…` codes (XDR) get no guess.
+  - With a guess, the currency behaves like a listed one: local name (from the device only, since there is no `nameOverrides`), "Used in", local notation, and search by country.
+  - Without a guess, notation comes from `en` and names are in ru and en only. Codes that `Intl` does not know at all are shown by code only.
 - Codes absent from the API response are hidden at runtime, including ones in the data file.
 - `decimals` is optional (default from ISO via `Intl`, see F6); set it only where practice differs.
 - `dropMinorFrom: 1000` for KZT, RUB, UZS, HUF, AMD (owner can adjust).

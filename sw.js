@@ -1,6 +1,6 @@
 // Service worker: precache the app shell, cache-first for same-origin GET.
 // Cross-origin requests (the rates API) are not touched.
-const VERSION = '2026.11.28-7';
+const VERSION = '2026.11.28-10';
 const PREFIX = 'kurs-shell-';
 const CACHE = PREFIX + VERSION;
 

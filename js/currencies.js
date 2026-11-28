@@ -45,6 +45,40 @@ function hasNumberData(locale, code) {
   }
 }
 
+// Currencies whose code does not start with a country code, or whose likely language is not
+// the one used for money: a representative locale.
+const LOCALE_OVERRIDES = {
+  XOF: 'fr-SN',
+  XAF: 'fr-CM',
+  XCD: 'en-AG',
+  XPF: 'fr-PF',
+  XCG: 'nl-CW',
+  ANG: 'nl-CW',
+  CNH: 'zh-CN',
+};
+
+/**
+ * For a currency not in the data file: guess its country from the first two letters of the code
+ * (MDL -> MD) and the country's main language from CLDR likely subtags (MD -> ro).
+ * Returns [{ region, locale, lang }] or [] when no sensible guess exists.
+ */
+export function guessLocales(code) {
+  try {
+    if (LOCALE_OVERRIDES[code]) {
+      const [lang, region] = LOCALE_OVERRIDES[code].split('-');
+      return [{ region, locale: LOCALE_OVERRIDES[code], lang }];
+    }
+    if (code.startsWith('X')) return [];
+    const region = code.slice(0, 2);
+    if (!new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' }).of(region)) return [];
+    const lang = new Intl.Locale('und-' + region).maximize().language;
+    if (!lang || lang === 'und') return [];
+    return [{ region, locale: `${lang}-${region}`, lang }];
+  } catch {
+    return [];
+  }
+}
+
 const infoCache = new Map();
 
 /**
@@ -55,7 +89,9 @@ const infoCache = new Map();
 export function currencyInfo(code) {
   if (infoCache.has(code)) return infoCache.get(code);
   const e = byCode.get(code);
-  const locales = Array.isArray(e?.locales) ? e.locales.filter((l) => l && typeof l.locale === 'string') : [];
+  const locales = Array.isArray(e?.locales)
+    ? e.locales.filter((l) => l && typeof l.locale === 'string')
+    : guessLocales(code);
   const numberLocales = locales.filter((l) => hasNumberData(l.locale, code));
   const primaryLocale = numberLocales[0]?.locale ?? 'en';
   const info = {
@@ -135,9 +171,28 @@ export function regionName(region, uiLang) {
   return of(uiLang, 'region', region) ?? region;
 }
 
+// Fallback self-names for the languages in data/currencies.json, for devices without that data.
+const LANG_SELF = {
+  ru: 'русский', en: 'English', de: 'Deutsch', fr: 'français', es: 'español', it: 'italiano',
+  fi: 'suomi', cs: 'čeština', pl: 'polski', hu: 'magyar', ro: 'română', bg: 'български',
+  sv: 'svenska', nb: 'norsk bokmål', da: 'dansk', is: 'íslenska', uk: 'українська',
+  be: 'беларуская', kk: 'қазақ тілі', ky: 'кыргызча', uz: 'oʻzbekcha', ka: 'ქართული',
+  hy: 'հայերեն', az: 'azərbaycan', tr: 'Türkçe', he: 'עברית', ar: 'العربية', sw: 'Kiswahili',
+  hi: 'हिन्दी', ur: 'اردو', zh: '中文', ja: '日本語', ko: '한국어', th: 'ไทย', vi: 'Tiếng Việt',
+  id: 'Indonesia', ms: 'Melayu', fil: 'Filipino', pt: 'português',
+  fa: 'فارسی', sq: 'shqip', nl: 'Nederlands', bs: 'bosanski', bn: 'বাংলা', rn: 'Ikirundi',
+  dz: 'རྫོང་ཁ', ti: 'ትግርኛ', am: 'አማርኛ', fo: 'føroyskt', ak: 'Akan', hr: 'hrvatski',
+  ht: 'kreyòl ayisyen', km: 'ខ្មែរ', lo: 'ລາວ', si: 'සිංහල', st: 'Sesotho', mg: 'Malagasy',
+  mk: 'македонски', my: 'မြန်မာ', mn: 'монгол', af: 'Afrikaans', ne: 'नेपाली', tpi: 'Tok Pisin',
+  sr: 'српски', rw: 'Ikinyarwanda', so: 'Soomaali', tg: 'тоҷикӣ', tk: 'türkmen dili',
+  to: 'lea fakatonga', bi: 'Bislama', sm: 'Gagana Sāmoa', sn: 'chiShona',
+};
+
 /** Language name written in that language, first letter capitalized ("Čeština"). */
 export function languageSelfName(lang) {
-  const n = of(lang, 'language', lang) ?? of('en', 'language', lang) ?? lang;
+  const n = of(lang, 'language', lang) ?? LANG_SELF[lang] ?? of('en', 'language', lang) ?? lang;
+  // Georgian text has no capitals; uppercasing would switch it to the Mtavruli script.
+  if (lang === 'ka') return n;
   return n.charAt(0).toLocaleUpperCase(lang) + n.slice(1);
 }
 

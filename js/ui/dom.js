@@ -58,7 +58,8 @@ export function setupDialog(dialog, onClose) {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
   });
-  dialog.addEventListener('close', () => onClose && onClose());
+  // The close event is queued; skip it if the sheet was reopened in the meantime.
+  dialog.addEventListener('close', () => !dialog.open && onClose && onClose());
 }
 
 export function sheetHeader(title, dialog) {
