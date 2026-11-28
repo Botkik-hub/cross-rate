@@ -4,6 +4,7 @@ const STRINGS = {
   ru: {
     refresh: 'Обновить курсы',
     shareResult: 'Поделиться результатом',
+    copyResult: 'Скопировать результат',
     settings: 'Настройки',
     ratesAsOf: 'Курсы на {date}',
     notUpdated: '(не обновлено)',
@@ -29,6 +30,7 @@ const STRINGS = {
     kOpen: 'Открывающая скобка',
     kClose: 'Закрывающая скобка',
     copied: 'Скопировано',
+    copiedValue: 'Скопировано: {value}',
     copyFailed: 'Не удалось скопировать',
     couldNotUpdate: 'Не удалось обновить курсы',
     upToDate: 'Курсы актуальны',
@@ -90,6 +92,7 @@ const STRINGS = {
   en: {
     refresh: 'Refresh rates',
     shareResult: 'Share result',
+    copyResult: 'Copy result',
     settings: 'Settings',
     ratesAsOf: 'Rates as of {date}',
     notUpdated: '(not updated)',
@@ -115,6 +118,7 @@ const STRINGS = {
     kOpen: 'Open parenthesis',
     kClose: 'Close parenthesis',
     copied: 'Copied',
+    copiedValue: 'Copied: {value}',
     copyFailed: 'Could not copy',
     couldNotUpdate: 'Could not update rates',
     upToDate: 'Rates are up to date',

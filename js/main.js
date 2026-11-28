@@ -158,6 +158,30 @@ async function boot() {
       app.act(tapAmount, code);
       app.interaction();
     },
+    onCopy: (code) => copyValue(code),
+  });
+
+  /** The amount of a row as shown (active row: its computed value), without bidi control marks. */
+  function valueText(code) {
+    const row = rowValues(store.get()).find((r) => r.code === code);
+    return row ? row.screenText.replace(/[‎‏؜]/g, '') : null;
+  }
+
+  async function copyValue(code) {
+    const text = valueText(code);
+    if (!text) return;
+    toast((await copyText(text)) ? t('copiedValue', { value: text }) : t('copyFailed'));
+  }
+
+  // Ctrl/Cmd+C with nothing selected copies the active row's amount.
+  document.addEventListener('copy', (e) => {
+    if (document.querySelector('dialog[open]') || String(getSelection()).length) return;
+    if (e.target instanceof Element && e.target.closest('input, textarea')) return;
+    const text = store.get().rates && valueText(store.get().active.code);
+    if (!text || !e.clipboardData) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', text);
+    toast(t('copiedValue', { value: text }));
   });
 
   setupKeypad($('keypad'), {
@@ -177,6 +201,12 @@ async function boot() {
   $('btn-refresh').addEventListener('click', manualRefresh);
   $('btn-retry').addEventListener('click', manualRefresh);
   $('btn-share').addEventListener('click', () => store.get().rates && shareSheet.open());
+  // One tap: the whole result line (same format as the share text, no note).
+  $('btn-copy').addEventListener('click', async () => {
+    if (!store.get().rates) return;
+    const text = shareTextFor('');
+    toast((await copyText(text)) ? t('copiedValue', { value: text }) : t('copyFailed'));
+  });
   $('btn-settings').addEventListener('click', () => settingsSheet.open());
   $('btn-manage').addEventListener('click', () => manageSheet.open());
   $('keypad-toggle').addEventListener('click', () => app.act(setKeypad, false));
@@ -285,6 +315,7 @@ async function boot() {
     setCloseLabel(t('close'));
     for (const [id, key] of [
       ['btn-refresh', 'refresh'],
+      ['btn-copy', 'copyResult'],
       ['btn-share', 'shareResult'],
       ['btn-settings', 'settings'],
     ]) {
@@ -339,6 +370,7 @@ async function boot() {
     $('btn-manage').hidden = !hasRates;
     $('empty').hidden = hasRates;
     $('btn-share').disabled = !hasRates;
+    $('btn-copy').disabled = !hasRates;
     if (!hasRates) {
       const loading = s.ratesStatus === 'loading';
       $('empty-text').textContent = loading ? t('loadingRates') : t('noRatesYet');

@@ -413,6 +413,7 @@ Acceptance: the test vectors in section 12.
 Settings and share actions:
 
 - A share button in the header opens a small sheet: optional note field (placeholder "Note, e.g. dinner"), preview of the text, buttons "Share" (uses `navigator.share` when available) and "Copy" (`navigator.clipboard.writeText`, with a fallback to a temporary textarea and `execCommand('copy')` if the Clipboard API is unavailable).
+- A copy button in the header (left of share) copies the whole result line in one tap, without opening the sheet: the same text as below with no note, for example `1 CZK = 3,98 RUB = 20,36 KZT`, then shows the toast "Copied: {text}".
 - Output format, one line:
 
 ```
@@ -535,7 +536,7 @@ Main screen:
 
 ```
 ┌──────────────────────────────────┐
-│ Kurs                    ↻   ⤴  ⋯ │  header: title, refresh, share, settings
+│ Cross Rate          ↻  ⧉  ⤴  ⋯ │  header: title, refresh, copy, share, settings
 │ Rates as of 12 Nov, 09:00        │  rates date, warning color when stale
 ├──────────────────────────────────┤
 │ CZK  Kč  Czech koruna          📌 │  left part: opens info sheet
@@ -623,6 +624,7 @@ First-run hint: one line under the header, dismissible: "Tap an amount to type i
 - Typing updates all rows on every key press, synchronously (the math is trivial).
 - Switching the active row: see F6.
 - Errors: small mark in the active row, other rows dimmed at 50 % opacity and keep the last valid numbers.
+- Long press (500 ms) on a row's amount copies that amount to the clipboard exactly as shown (active row: its computed value, not the expression; bidi control marks removed), then shows the toast "Copied: {value}". The row highlights once the hold is long enough; the copy runs on finger lift because iOS only allows clipboard writes inside a user gesture. Moving more than 10 px cancels (so the list scrolls), and the tap that ends a long press does not activate the row. On desktop, Ctrl/Cmd+C with nothing selected copies the active row's amount.
 - Toasts (bottom, above the keypad, 2.5 s, `aria-live="polite"`): copied, could not update rates, rates are up to date, update available (with action, no auto-dismiss).
 - Sheets are `<dialog>` elements opened with `showModal()`: free focus trap, `Esc` closes on desktop, backdrop tap closes. They slide up from the bottom, 200 ms, respecting `prefers-reduced-motion`.
 - Use `100dvh`, not `100vh`, and `env(safe-area-inset-*)` paddings (with `viewport-fit=cover`).

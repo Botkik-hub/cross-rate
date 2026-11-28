@@ -1,18 +1,63 @@
 // Main list rendering. Rows are keyed by currency code and reused.
 import { h, icon } from './dom.js';
 
+const LONG_PRESS_MS = 500;
+const MOVE_TOLERANCE_PX = 10;
+
 /**
- * createRows(ul, { onInfo(code), onActivate(code) }) -> render(rows, { dim })
+ * createRows(ul, { onInfo(code), onActivate(code), onCopy(code) }) -> render(rows, { dim })
  * rows: [{ code, symbol, name, learn, value, sub, mark, active, pinned, noRate, labelAmount, labelInfo, pinnedLabel }]
  */
-export function createRows(ul, { onInfo, onActivate }) {
+export function createRows(ul, { onInfo, onActivate, onCopy }) {
   const nodes = new Map();
+  let press = null;
+  let suppressClick = false;
 
   ul.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-code]');
     if (!btn) return;
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
     if (btn.classList.contains('row-info')) onInfo(btn.dataset.code);
     else onActivate(btn.dataset.code);
+  });
+
+  // Long press on an amount copies it. The copy runs on pointerup (not in the timer)
+  // because iOS Safari only allows clipboard writes inside a user gesture.
+  const endPress = () => {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press.btn.classList.remove('pressing');
+    press = null;
+  };
+  ul.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.row-amount');
+    if (!btn || btn.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    endPress();
+    press = { btn, id: e.pointerId, x: e.clientX, y: e.clientY, start: performance.now() };
+    press.timer = setTimeout(() => btn.classList.add('pressing'), LONG_PRESS_MS);
+  });
+  ul.addEventListener('pointermove', (e) => {
+    if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > MOVE_TOLERANCE_PX) {
+      endPress();
+    }
+  });
+  ul.addEventListener('pointerup', (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    const long = performance.now() - press.start >= LONG_PRESS_MS;
+    const code = press.btn.dataset.code;
+    endPress();
+    if (long) {
+      suppressClick = true;
+      setTimeout(() => (suppressClick = false), 400);
+      onCopy(code);
+    }
+  });
+  ul.addEventListener('pointercancel', endPress);
+  ul.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.row-amount')) e.preventDefault();
   });
 
   function build(code) {

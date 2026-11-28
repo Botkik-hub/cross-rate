@@ -285,6 +285,11 @@ button {
 }
 
 .row-amount {
+  /* long press copies; stop iOS selection and callout */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background-color 120ms;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -322,6 +327,10 @@ button {
   color: var(--error);
   font-weight: 600;
   font-size: 0.8125rem;
+}
+
+.row-amount.pressing {
+  background: var(--key-pressed);
 }
 
 .rows.dim .row:not(.active) .row-value {
