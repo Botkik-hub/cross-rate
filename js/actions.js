@@ -203,6 +203,12 @@ export function setRates(state, rates, status) {
   return ensureActive({ ...state, rates, ratesStatus: status });
 }
 
+/** Enter key: collapse the expression to its value and close the keypad. Invalid input keeps it open. */
+export function enterKey(state) {
+  if (!activeValue(state.active).ok) return state;
+  return setKeypad(pressKey(state, '='), false);
+}
+
 export function setKeypad(state, visible) {
   if (state.ui.keypadVisible === visible) return state;
   return { ...state, ui: { ...state.ui, keypadVisible: visible } };

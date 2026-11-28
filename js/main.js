@@ -15,6 +15,7 @@ import {
   DEFAULT_LIST,
   DEFAULT_SETTINGS,
   activeValue,
+  enterKey,
   initialState,
   pasteText,
   pressKey,
@@ -162,7 +163,8 @@ async function boot() {
   setupKeypad($('keypad'), {
     onKey: (key) => {
       if (!store.get().rates) return;
-      app.act(pressKey, key);
+      if (key === '=') app.act(enterKey);
+      else app.act(pressKey, key);
       app.interaction();
     },
     onPaste: (text) => {

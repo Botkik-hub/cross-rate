@@ -402,7 +402,7 @@ Limits:
 - Clean floating-point noise: `Number(result.toPrecision(15))` (12 would cut legitimate 15-digit inputs).
 - Percent is not supported in v1.
 
-Keypad semantics (section 8.2): the `=` key replaces the expression with its computed value (rounded to display digits of the active currency) and sets `fresh: true`. If the expression is invalid, `=` does nothing.
+Keypad semantics (section 8.2): the Enter key (`↵`, internally `=`) replaces the expression with its computed value (rounded to display digits of the active currency), sets `fresh: true` and closes the keypad. If the expression is invalid, it does nothing and the keypad stays open.
 
 `fresh` rule: after a row switch or `=`, the next digit key starts a new expression; the next operator key continues from the current value.
 
@@ -557,7 +557,7 @@ Main screen:
 │  7    8    9    ×                │  keypad (collapsible)
 │  4    5    6    −                │
 │  1    2    3    +                │
-│  ⌫    0    ,    =                │
+│  ⌫    0    ,    ↵                │
 └──────────────────────────────────┘
 ```
 
@@ -600,7 +600,7 @@ First-run hint: one line under the header, dismissible: "Tap an amount to type i
   7  8  9  ×
   4  5  6  −
   1  2  3  +
-  ⌫  0  ,  =
+  ⌫  0  ,  ↵
   ```
 
 - Keys: digits, decimal separator (shown as `,` or `.` per the active currency's primary locale), `( )`, `+ − × ÷`, `=`, `⌫`, `C`.
@@ -610,7 +610,7 @@ First-run hint: one line under the header, dismissible: "Tap an amount to type i
   - Decimal key: if `fresh`, starts a new expression `0.`. Ignored if the current number already has one; at the start of a number it inserts `0.`.
   - Operator: if `fresh`, continue from the current value. If the last character is an operator, replace it, except that `−` after `×` or `÷` is appended as a unary minus (`2*-3`). `−` on an expression that is exactly `0` replaces it with `-` (to type a negative number).
   - `⌫`: removes the last character and clears `fresh`; if the expression becomes empty it shows `0`. Long press or `C`: clear to `0`.
-  - `=`: collapse to the computed value (F2); no-op when invalid.
+  - `↵` (Enter): collapse to the computed value (F2) and close the keypad; no-op when invalid (keypad stays open). Hardware `Enter` and `=` do the same.
   - `(`: if `fresh`, starts a new expression `(`. After a digit or `)`, inserts `*(` (implicit multiplication, `2(3)` is `2*(3)`). Ignored if it would exceed the length limit.
   - `)`: ignored when there is no unclosed `(`, or when the last character is `(` or an operator.
 - Key size at least 48 px high, at least 44 px wide hit area. `touch-action: manipulation`, `user-select: none`, `-webkit-touch-callout: none` (otherwise a long press on `⌫` opens the iOS callout). No haptics (not available in iOS Safari).
@@ -660,7 +660,7 @@ Starting palette (tune by eye, then check contrast with a checker: text at least
 - UI language: `settings.uiLang`, with `auto` using `navigator.languages` (first `ru*` gives `ru`, anything else `en`). Set `<html lang>` accordingly.
 - Dates and numbers in the UI use `Intl` with the UI language locale: `ru-RU` for ru, `en-GB` for en (gives "12 Nov 2026, 09:00", 24-hour time).
 - Tone: short, neutral, no exclamation marks, no emoji. Required wording: "Rates as of {date}", "Mid-market reference rate. Banks and exchange offices differ.", "Not updated" for stale.
-- Keypad `aria-label`s are localized ("Backspace", "Clear", "Divide", "Multiply", "Minus", "Plus", "Equals", "Decimal separator", "Open parenthesis", "Close parenthesis").
+- Keypad `aria-label`s are localized ("Backspace", "Clear", "Divide", "Multiply", "Minus", "Plus", "Enter", "Decimal separator", "Open parenthesis", "Close parenthesis").
 
 ### 8.6 Accessibility
 
