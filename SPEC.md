@@ -136,6 +136,7 @@ Rules for the implementer:
 │   │   ├── sheet-info.js        currency info sheet (learning layer)
 │   │   ├── sheet-settings.js    settings sheet
 │   │   ├── sheet-share.js       share-text sheet and shared-list sheet
+│   │   ├── sheet-help.js        "How to use" sheet
 │   │   ├── drag.js              pointer-events reorder logic
 │   │   ├── dom.js               element helpers (textContent only), icons, dialog setup
 │   │   └── toast.js
@@ -536,7 +537,7 @@ Main screen:
 
 ```
 ┌──────────────────────────────────┐
-│ Cross Rate          ↻  ⧉  ⤴  ⋯ │  header: title, refresh, copy, share, settings
+│ Cross Rate       ↻  ⧉  ⤴  ?  ⋯ │  header: title, refresh, copy, share, help, settings
 │ Rates as of 12 Nov, 09:00        │  rates date, warning color when stale
 ├──────────────────────────────────┤
 │ CZK  Kč  Czech koruna          📌 │  left part: opens info sheet
@@ -576,6 +577,8 @@ Manage sheet ("Currencies"):
 3. "Add currency": every other currency in the cached rates table (about 160), alphabetical by code; filtered by search. Tap adds to the end of the list using the rates already cached; adding never makes a network request. Currencies missing from the current rates table are not shown.
 
 Info sheet: section F7.
+
+Help sheet ("How to use", opened by the `?` button in the header): a short bulleted list, ru and en, covering typing and switching rows, the calculator and the Enter key, long-press copy and the copy and share buttons, the info sheet, managing the list, how rates update and work offline, and what is in Settings. It ends with the reference-rate disclaimer.
 
 Settings sheet:
 

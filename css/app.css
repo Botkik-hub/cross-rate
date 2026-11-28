@@ -136,12 +136,22 @@ button {
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .top-actions {
   display: flex;
-  gap: 4px;
+  flex: none;
   margin-right: -8px;
+}
+
+@media (max-width: 380px) {
+  .app-title {
+    font-size: 1.0625rem;
+  }
 }
 
 .icon-btn {
@@ -629,6 +639,15 @@ button {
 
 .notation {
   font-variant-numeric: tabular-nums;
+}
+
+.help-list {
+  margin: 8px 0 16px;
+  padding-left: 1.25rem;
+}
+
+.help-list li {
+  margin-bottom: 10px;
 }
 
 .preview {

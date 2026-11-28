@@ -1,6 +1,6 @@
 // Service worker: precache the app shell, cache-first for same-origin GET.
 // Cross-origin requests (the rates API) are not touched.
-const VERSION = '2026.11.28-6';
+const VERSION = '2026.11.28-7';
 const PREFIX = 'kurs-shell-';
 const CACHE = PREFIX + VERSION;
 
@@ -39,6 +39,7 @@ const PRECACHE = [
   'js/ui/sheet-info.js',
   'js/ui/sheet-settings.js',
   'js/ui/sheet-share.js',
+  'js/ui/sheet-help.js',
 ];
 
 self.addEventListener('install', (event) => {

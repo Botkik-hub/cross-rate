@@ -38,6 +38,7 @@ import { createManageSheet } from './ui/sheet-manage.js';
 import { createInfoSheet } from './ui/sheet-info.js';
 import { createSettingsSheet } from './ui/sheet-settings.js';
 import { createShareSheet, createSharedListSheet } from './ui/sheet-share.js';
+import { createHelpSheet } from './ui/sheet-help.js';
 import { isIOS, isStandalone, registerSW } from './pwa.js';
 
 const $ = (id) => document.getElementById(id);
@@ -150,6 +151,7 @@ async function boot() {
   const settingsSheet = createSettingsSheet($('sheet-settings'), app);
   const shareSheet = createShareSheet($('sheet-share'), app);
   const sharedListSheet = createSharedListSheet($('sheet-shared-list'));
+  const helpSheet = createHelpSheet($('sheet-help'));
 
   // Main list.
   const renderRows = createRows($('rows'), {
@@ -208,6 +210,7 @@ async function boot() {
     toast((await copyText(text)) ? t('copiedValue', { value: text }) : t('copyFailed'));
   });
   $('btn-settings').addEventListener('click', () => settingsSheet.open());
+  $('btn-help').addEventListener('click', () => helpSheet.open());
   $('btn-manage').addEventListener('click', () => manageSheet.open());
   $('keypad-toggle').addEventListener('click', () => app.act(setKeypad, false));
   // A tap on empty space in the list (not on a row or button) closes the keypad, like leaving a field.
@@ -317,6 +320,7 @@ async function boot() {
       ['btn-refresh', 'refresh'],
       ['btn-copy', 'copyResult'],
       ['btn-share', 'shareResult'],
+      ['btn-help', 'help'],
       ['btn-settings', 'settings'],
     ]) {
       $(id).setAttribute('aria-label', t(key));
