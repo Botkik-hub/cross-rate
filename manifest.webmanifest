@@ -1,6 +1,6 @@
 {
-  "name": "Kurs",
-  "short_name": "Kurs",
+  "name": "Cross Rate",
+  "short_name": "Cross Rate",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

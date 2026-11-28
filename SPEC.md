@@ -1,7 +1,7 @@
 # Multi-currency converter (PWA): implementation spec
 
 - Spec version: 1.1 (2026-11-28)
-- Working title: **Kurs** (final name TBD, see section 14). Keep the name in one constant (`APP_NAME`) so it can be changed in one place. Internal identifiers (storage key prefix, cache name prefix) use a separate constant `STORAGE_PREFIX = 'kurs'` that never changes with the display name, so a rename does not wipe user data.
+- App name: **Cross Rate** (repository `cross-rate`). Keep the name in one constant (`APP_NAME`) so it can be changed in one place. Internal identifiers (storage key prefix, cache name prefix) use a separate constant `STORAGE_PREFIX = 'kurs'` that never changes with the display name, so a rename does not wipe user data.
 - Audience of this file: the developer (human or model) who implements the app.
 - This file lives in a public repository. Do not add personal data, names, emails or private URLs to it or to any file in the repo.
 

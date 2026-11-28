@@ -1,4 +1,4 @@
-# Kurs
+# Cross Rate
 
 A multi-currency converter as an installable web app (PWA). Type an amount in any row and every other row converts. Works offline with cached rates. No backend, no build step, no dependencies.
 
