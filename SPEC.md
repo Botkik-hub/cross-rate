@@ -561,7 +561,7 @@ Main screen:
 └──────────────────────────────────┘
 ```
 
-- The list scrolls; header and keypad are fixed. Toggle the keypad with a small chevron button above it; the state lives in `ui.keypadVisible` for the session only (not persisted).
+- The list scrolls; header and keypad are fixed. The keypad works like focus on a field: it is hidden at launch and appears when the user taps a row's amount (that row becomes active). Tapping the active row's amount again, tapping empty space in the list, or the chevron button above the keypad hides it. The active row stays active (it is the base of the conversion) while the keypad is hidden; a hardware keyboard keeps typing into it. The state lives in `ui.keypadVisible` for the session only (not persisted). The active amount button has `aria-expanded` reflecting the keypad.
 - Row layout: the left part (code, symbol, name) and the right part (amount) are two separate buttons. Left opens the info sheet, right makes the row active.
 - The active row has an accent-colored left bar (3 px) and slightly different background; no shadows.
 - Landscape (`max-height: 500px`): two columns, list on the left, keypad on the right.

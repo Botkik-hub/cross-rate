@@ -67,8 +67,13 @@ export function createRows(ul, { onInfo, onActivate }) {
       n.mark.hidden = !r.mark;
       n.li.classList.toggle('active', r.active);
       n.li.classList.toggle('no-rate', r.noRate);
-      if (r.active) n.li.setAttribute('aria-current', 'true');
-      else n.li.removeAttribute('aria-current');
+      if (r.active) {
+        n.li.setAttribute('aria-current', 'true');
+        n.amount.setAttribute('aria-expanded', String(r.keypadOpen));
+      } else {
+        n.li.removeAttribute('aria-current');
+        n.amount.removeAttribute('aria-expanded');
+      }
       n.amount.setAttribute('aria-label', r.labelAmount);
       n.info.setAttribute('aria-label', r.labelInfo);
       n.amount.disabled = r.noRate;

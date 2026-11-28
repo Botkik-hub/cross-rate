@@ -95,7 +95,7 @@ export function initialState({ list, settings, flags, session, rates, now, stora
     rates,
     ratesStatus: 'idle',
     settings,
-    ui: { keypadVisible: true },
+    ui: { keypadVisible: false },
     flags,
     storageAvailable,
   };
@@ -203,6 +203,17 @@ export function setRates(state, rates, status) {
   return ensureActive({ ...state, rates, ratesStatus: status });
 }
 
-export function toggleKeypad(state) {
-  return { ...state, ui: { ...state.ui, keypadVisible: !state.ui.keypadVisible } };
+export function setKeypad(state, visible) {
+  if (state.ui.keypadVisible === visible) return state;
+  return { ...state, ui: { ...state.ui, keypadVisible: visible } };
+}
+
+/**
+ * Tap on a row's amount: the keypad behaves like focus on that currency.
+ * Tapping another row selects it and opens the keypad; tapping the selected row toggles the keypad.
+ */
+export function tapAmount(state, code) {
+  if (code === state.active.code) return setKeypad(state, !state.ui.keypadVisible);
+  const next = setActive(state, code);
+  return next === state ? state : setKeypad(next, true);
 }

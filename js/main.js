@@ -19,11 +19,11 @@ import {
   pasteText,
   pressKey,
   replaceList,
-  setActive,
   setFlag,
+  setKeypad,
   setRates,
   specFor,
-  toggleKeypad,
+  tapAmount,
   validFlags,
   validList,
   validSession,
@@ -154,7 +154,7 @@ async function boot() {
   const renderRows = createRows($('rows'), {
     onInfo: (code) => infoSheet.open(code),
     onActivate: (code) => {
-      app.act(setActive, code);
+      app.act(tapAmount, code);
       app.interaction();
     },
   });
@@ -177,7 +177,11 @@ async function boot() {
   $('btn-share').addEventListener('click', () => store.get().rates && shareSheet.open());
   $('btn-settings').addEventListener('click', () => settingsSheet.open());
   $('btn-manage').addEventListener('click', () => manageSheet.open());
-  $('keypad-toggle').addEventListener('click', () => app.act(toggleKeypad));
+  $('keypad-toggle').addEventListener('click', () => app.act(setKeypad, false));
+  // A tap on empty space in the list (not on a row or button) closes the keypad, like leaving a field.
+  $('list-area').addEventListener('click', (e) => {
+    if (!e.target.closest('button')) app.act(setKeypad, false);
+  });
 
   // Keep toasts above the keypad.
   const keypadWrap = $('keypad-wrap');
@@ -340,10 +344,8 @@ async function boot() {
     }
 
     const keypadOn = hasRates && s.ui.keypadVisible;
-    $('keypad-wrap').hidden = !hasRates;
-    $('keypad').hidden = !keypadOn;
-    $('keypad-toggle').setAttribute('aria-expanded', String(keypadOn));
-    $('keypad-toggle').setAttribute('aria-label', t(keypadOn ? 'keypadHide' : 'keypadShow'));
+    $('keypad-wrap').hidden = !keypadOn;
+    $('keypad-toggle').setAttribute('aria-label', t('keypadHide'));
     if (!hasRates) return;
 
     const activeLocale = currencyInfo(s.active.code).primaryLocale;
@@ -389,6 +391,7 @@ async function boot() {
         sub,
         mark,
         active: isActive,
+        keypadOpen: keypadOn,
         pinned: s.list.pinned === code,
         noRate,
         pinnedLabel: t('pinned'),
